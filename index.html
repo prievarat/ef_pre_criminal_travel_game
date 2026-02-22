@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Mission Portal</title>
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #111;
+            color: #0f0;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 400px;
+            background-color: #222;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.2);
+            border: 1px solid #0f0;
+        }
+
+        h1 { margin-top: 0; }
+
+        input {
+            background-color: #000;
+            color: #0f0;
+            border: 1px solid #0f0;
+            padding: 10px;
+            font-size: 20px;
+            text-align: center;
+            width: 150px;
+            margin: 20px 0;
+            letter-spacing: 5px;
+        }
+
+        button {
+            background-color: #0f0;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            font-size: 18px;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+
+        button:hover { background-color: #0c0; }
+
+        .hidden { display: none; }
+
+        .card {
+            text-align: left;
+            background-color: #fff;
+            color: #000;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: Arial, sans-serif;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+        }
+
+        #error-msg {
+            color: #ff3333;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen" class="container">
+        <h1>AGENT PORTAL</h1>
+        <p>Enter your 4-digit secret PIN to receive your briefing.</p>
+        <input type="password" id="pin-input" maxlength="4" placeholder="****">
+        <div id="error-msg" class="hidden">Access Denied: Enter a 4-digit PIN.</div>
+        <br>
+        <button onclick="checkPin()">ENTER</button>
+    </div>
+
+    <div id="card-screen" class="container hidden">
+        <div id="card-content" class="card">
+            </div>
+    </div>
+
+    <script>
+        // The three variations of the card
+        const cards = [
+            `<h2>Role: The Master Thief</h2>
+             <p>You just stole a very famous diamond. Now, you must leave the country quickly! The police are looking for someone traveling alone. You need to find a travel partner so you look like a normal tourist.</p>
+             <p><strong>Your Goals:</strong></p>
+             <ul>
+                 <li>Keep your secret. Do not tell anyone about the diamond.</li>
+                 <li>Think of an amazing holiday to invite someone on.</li>
+                 <li>Ask people what they like to do. If they like the beach, tell them your trip goes to the beach!</li>
+                 <li>Lie as much as you need to find a partner.</li>
+             </ul>`,
+             
+            `<h2>Mission: Secret Agent</h2>
+             <p>You are a secret agent on the run. You have secret papers in your bag. It is too dangerous to cross the border by yourself. You need a travel buddy right now!</p>
+             <p><strong>How to win:</strong></p>
+             <ol>
+                 <li>Do not tell anyone your real job.</li>
+                 <li>Make your travel plan sound VERY exciting so people want to go with you.</li>
+                 <li>Find out their hobbies. Change your story to match what they like.</li>
+                 <li>Make up great lies to get someone to travel with you.</li>
+             </ol>`,
+             
+            `<h2>Character: The Art Smuggler</h2>
+             <p>You are a smart art thief trying to escape the country. Traveling alone is a bad idea. You must find someone to travel with you so the police do not stop you.</p>
+             <p><strong>Hints for playing:</strong></p>
+             <ul>
+                 <li>Hide who you really are.</li>
+                 <li>Pitch a fun trip. Make it sound like the best vacation ever!</li>
+                 <li>Listen to what other people are interested in. Tell them your trip has exactly what they want.</li>
+                 <li>Tell lies to convince them to join you!</li>
+             </ul>`
+        ];
+
+        function checkPin() {
+            const pin = document.getElementById('pin-input').value;
+            const errorMsg = document.getElementById('error-msg');
+            
+            // Check if the PIN is exactly 4 digits
+            if (pin.length === 4 && !isNaN(pin)) {
+                errorMsg.classList.add('hidden');
+                showCard();
+            } else {
+                errorMsg.classList.remove('hidden');
+            }
+        }
+
+        function showCard() {
+            // Hide login, show card screen
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('card-screen').classList.remove('hidden');
+
+            // Check if this device already has a card assigned
+            let savedCardIndex = localStorage.getItem('agentCardIndex');
+
+            if (savedCardIndex === null) {
+                // If no card is saved, pick a random one (0, 1, or 2)
+                savedCardIndex = Math.floor(Math.random() * cards.length);
+                // Save it to the browser's memory permanently
+                localStorage.setItem('agentCardIndex', savedCardIndex);
+            }
+
+            // Display the assigned card
+            document.getElementById('card-content').innerHTML = cards[savedCardIndex];
+        }
+
+        // Auto-login if they already have a card and refresh the page
+        window.onload = function() {
+            if (localStorage.getItem('agentCardIndex') !== null) {
+                // Skip the PIN screen entirely if they refresh
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('card-screen').classList.remove('hidden');
+                document.getElementById('card-content').innerHTML = cards[localStorage.getItem('agentCardIndex')];
+            }
+        };
+    </script>
+</body>
+</html>
